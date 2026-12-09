@@ -1,20 +1,21 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 
 export default function BackendStatus() {
-  const [status, setStatus] = useState("Connecting to backend...");
+  const [status, setStatus] = useState("Checking backend...");
 
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}`)
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/health`)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Backend request failed");
         }
-        return response.text();
+        return response.json();
       })
-      .then((message) => {
-        setStatus(`Connected: ${message}`);
+      .then((data) => {
+        setStatus(`Connected: ${data.message}`);
       })
       .catch(() => {
         setStatus("Could not connect to backend");
