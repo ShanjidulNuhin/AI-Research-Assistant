@@ -27,8 +27,11 @@ export class TavilyService {
       body: JSON.stringify({
         query: topic,
         search_depth: 'basic',
-        max_results: 5,
+        max_results: 8,
         include_answer: true,
+        include_raw_content: false,
+        include_favicon: true,
+        include_usage: true,
       }),
     });
 

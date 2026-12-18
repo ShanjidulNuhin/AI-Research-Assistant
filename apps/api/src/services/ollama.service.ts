@@ -1,5 +1,8 @@
 
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+} from '@nestjs/common';
 
 @Injectable()
 export class OllamaService {
@@ -8,6 +11,20 @@ export class OllamaService {
 
   async generateReport(topic: string, sources: any) {
     try {
+      const results = Array.isArray(sources?.results)
+        ? sources.results
+        : [];
+
+      const formattedSources = results.map(
+        (source: any, index: number) => ({
+          reference: `[${index + 1}]`,
+          title: source.title,
+          url: source.url,
+          content: source.content,
+          relevanceScore: source.score,
+        }),
+      );
+
       const response = await fetch(this.ollamaUrl, {
         method: 'POST',
         headers: {
@@ -19,31 +36,50 @@ export class OllamaService {
           messages: [
             {
               role: 'system',
-              content:
-                'You are an academic research assistant. Write accurate, structured research reports using only the supplied research sources. Never invent facts or references.',
+              content: `
+You are an academic research assistant.
+
+Write structured, evidence-based research reports.
+Use only the supplied research sources.
+Never invent facts, statistics, quotations, or references.
+
+Use numbered citations such as [1] and [2] for factual claims.
+Every citation must refer to a supplied source.
+Do not create citations for sources that do not exist.
+If evidence is insufficient, clearly acknowledge the limitation.
+`,
             },
             {
               role: 'user',
               content: `
 Research topic: ${topic}
 
-Research sources:
-${JSON.stringify(sources)}
+Available research sources:
+${JSON.stringify(formattedSources, null, 2)}
 
-Create a structured academic research report containing:
+Write a structured academic research report containing:
 
 1. Introduction
 2. Key Findings
 3. Detailed Analysis
-4. Conclusion
+4. Limitations
+5. Conclusion
 
-Use clear academic language. Cite the supplied source titles when relevant.
-If the sources do not support a claim, do not invent it.
+Requirements:
+- Use clear academic language.
+- Include numbered citations throughout the report.
+- Compare findings where relevant.
+- Distinguish established facts from interpretations.
+- Do not invent information.
+- Do not cite a source unless its information supports the claim.
+
+Finish with a References section listing the supplied sources
+using their original reference numbers, titles and URLs.
 `,
             },
           ],
           options: {
-            temperature: 0.3,
+            temperature: 0.2,
           },
         }),
       });

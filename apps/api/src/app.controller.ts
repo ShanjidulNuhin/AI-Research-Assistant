@@ -8,12 +8,14 @@ import {
 } from '@nestjs/common';
 import { AppService } from './app.service.js';
 import { TavilyService } from './services/tavily.service.js';
+import { OllamaService } from './services/ollama.service.js';
 
 @Controller()
 export class AppController {
   constructor(
     private readonly appService: AppService,
     private readonly tavilyService: TavilyService,
+    private readonly ollamaService: OllamaService,
   ) {}
 
   @Get()
@@ -42,12 +44,20 @@ export class AppController {
       );
     }
 
-    const results = await this.tavilyService.search(body.topic.trim());
+    const topic = body.topic.trim();
+
+    const results = await this.tavilyService.search(topic);
+
+    const report = await this.ollamaService.generateReport(
+      topic,
+      results,
+    );
 
     return {
       status: 'success',
-      topic: body.topic.trim(),
-      research: results,
+      topic,
+      report,
+      sources: results,
     };
   }
 }

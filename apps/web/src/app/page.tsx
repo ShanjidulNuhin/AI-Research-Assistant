@@ -13,7 +13,8 @@ type ResearchResult = {
 type ResearchResponse = {
   status: string;
   topic: string;
-  research: {
+  report: string;
+  sources: {
     answer?: string;
     results?: ResearchResult[];
   };
@@ -202,15 +203,17 @@ export default function Home() {
                 </h2>
               </div>
 
-              {research.research.answer && (
+              {research.report && (
                 <div className="mb-8">
                   <h3 className="mb-3 text-lg font-semibold">
-                    AI Summary
+                    AI Research Report
                   </h3>
 
-                  <p className="whitespace-pre-wrap text-sm leading-7 text-gray-300">
-                    {research.research.answer}
-                  </p>
+                  <div className="rounded-xl border border-gray-800 bg-[#0B0F19] p-5">
+                    <p className="whitespace-pre-wrap text-sm leading-7 text-gray-300">
+                      {research.report}
+                    </p>
+                  </div>
                 </div>
               )}
 
@@ -221,12 +224,12 @@ export default function Home() {
                   </h3>
 
                   <span className="rounded-full bg-blue-500/10 px-3 py-1 text-xs text-blue-400">
-                    {research.research.results?.length ?? 0} Sources
+                    {research.sources.results?.length ?? 0} Sources
                   </span>
                 </div>
 
                 <div className="space-y-4">
-                  {research.research.results?.map((result, index) => (
+                  {research.sources.results?.map((result, index) => (
                     <article
                       key={`${result.url}-${index}`}
                       className="rounded-xl border border-gray-800 bg-[#0B0F19] p-5 transition hover:border-blue-500/40"
